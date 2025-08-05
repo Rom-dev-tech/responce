@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Медіа-запити - Адаптивна верстка</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        overflow: hidden;
+        height: 100vh;
+      }
+
+      .video-container {
+        width: 100vw;
+        height: 100vh;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .slide {
+        position: absolute;
+        width: 90%;
+        max-width: 1200px;
+        height: 90%;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 60px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        opacity: 0;
+        transform: translateX(100px);
+        transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .slide.active {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      /* Титульний слайд */
+      .title-slide {
+        text-align: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .main-title {
+        font-size: 4rem;
+        font-weight: 900;
+        margin-bottom: 20px;
+        text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      .subtitle {
+        font-size: 1.8rem;
+        opacity: 0.9;
+        margin-bottom: 40px;
+      }
+
+      .device-icons {
+        display: flex;
+        gap: 40px;
+        font-size: 3rem;
+        margin-top: 40px;
+      }
+
+      .device-icon {
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      .device-icon:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .device-icon:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-10px);
+        }
+        60% {
+          transform: translateY(-5px);
+        }
+      }
+
+      /* Слайд з поясненням */
+      .explanation-slide h2 {
+        font-size: 3rem;
+        color: #2c3e50;
+        margin-bottom: 40px;
+        text-align: center;
+      }
+
+      .explanation-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        width: 100%;
+        align-items: center;
+      }
+
+      .explanation-text {
+        font-size: 1.3rem;
+        line-height: 1.8;
+        color: #34495e;
+      }
+
+      .explanation-text strong {
+        color: #e74c3c;
+        font-weight: 700;
+      }
+
+      .devices-demo {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+      }
+
+      .device-frame {
+        background: #34495e;
+        border-radius: 15px;
+        padding: 15px;
+        position: relative;
+        transition: all 0.5s ease;
+      }
+
+      .device-frame:hover {
+        transform: scale(1.05);
+      }
+
+      .desktop-frame {
+        width: 300px;
+        height: 180px;
+      }
+
+      .tablet-frame {
+        width: 200px;
+        height: 140px;
+      }
+
+      .mobile-frame {
+        width: 120px;
+        height: 200px;
+      }
+
+      .device-screen {
+        width: 100%;
+        height: 100%;
+        background: white;
+        border-radius: 8px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 5px;
+        padding: 10px;
+      }
+
+      .mobile-frame .device-screen {
+        grid-template-columns: 1fr;
+      }
+
+      .tablet-frame .device-screen {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .content-block {
+        background: linear-gradient(45deg, #3498db, #2980b9);
+        border-radius: 4px;
+        opacity: 0.8;
+      }
+
+      /* Слайд з кодом */
+      .code-slide h2 {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 40px;
+        text-align: center;
+      }
+
+      .code-examples {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+        width: 100%;
+        max-width: 900px;
+      }
+
+      .code-block {
+        background: #2c3e50;
+        border-radius: 15px;
+        padding: 30px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .code-block::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 40px;
+        background: #34495e;
+        border-radius: 15px 15px 0 0;
+      }
+
+      .code-block::after {
+        content: '● ● ●';
+        position: absolute;
+        top: 12px;
+        left: 15px;
+        color: #7f8c8d;
+        font-size: 12px;
+      }
+
+      .code-title {
+        color: #ecf0f1;
+        font-size: 1.1rem;
+        margin: 20px 0 15px 0;
+        font-weight: 600;
+      }
+
+      .code-content {
+        font-family: 'Courier New', monospace;
+        font-size: 0.85rem;
+        line-height: 1.6;
+        color: #2ecc71;
+      }
+
+      .code-comment {
+        color: #95a5a6;
+      }
+
+      .code-property {
+        color: #3498db;
+      }
+
+      .code-value {
+        color: #e74c3c;
+      }
+
+      /* Демо слайд */
+      .demo-slide {
+        background: #f8f9fa;
+      }
+
+      .demo-slide h2 {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 40px;
+        text-align: center;
+      }
+
+      .responsive-demo {
+        width: 100%;
+        max-width: 800px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        transition: all 0.5s ease;
+      }
+
+      .demo-header {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        font-weight: 600;
+      }
+
+      .demo-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        padding: 30px;
+      }
+
+      .demo-card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        transition: transform 0.3s ease;
+      }
+
+      .demo-card:hover {
+        transform: translateY(-5px);
+      }
+
+      /* Кінцевий слайд */
+      .final-slide {
+        background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        color: white;
+        text-align: center;
+      }
+
+      .final-title {
+        font-size: 3.5rem;
+        margin-bottom: 30px;
+        font-weight: 800;
+      }
+
+      .tips-list {
+        font-size: 1.4rem;
+        line-height: 2.2;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .tip-item {
+        margin: 20px 0;
+        opacity: 0;
+        animation: slideInLeft 0.8s ease forwards;
+      }
+
+      .tip-item:nth-child(1) {
+        animation-delay: 0.2s;
+      }
+      .tip-item:nth-child(2) {
+        animation-delay: 0.4s;
+      }
+      .tip-item:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+      .tip-item:nth-child(4) {
+        animation-delay: 0.8s;
+      }
+
+      @keyframes slideInLeft {
+        from {
+          opacity: 0;
+          transform: translateX(-50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      /* Навігація */
+      .navigation {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        gap: 15px;
+        z-index: 1000;
+      }
+
+      .nav-btn {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(255, 255, 255, 0.9);
+        color: #2c3e50;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .nav-btn:hover {
+        background: white;
+        transform: scale(1.1);
+      }
+
+      .progress-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transition: width 0.3s ease;
+        z-index: 1001;
+      }
+
+      /* Автоплей індикатор */
+      .autoplay-indicator {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 25px;
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        color: #2c3e50;
+        z-index: 1001;
+      }
+
+      /* Адаптивність */
+      @media (max-width: 768px) {
+        .slide {
+          padding: 30px 20px;
+        }
+
+        .main-title {
+          font-size: 2.5rem;
+        }
+
+        .explanation-content {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+
+        .device-icons {
+          font-size: 2rem;
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="progress-bar" id="progressBar"></div>
+    <div class="autoplay-indicator">
+      <span id="autoplayStatus">▶️ Автоплей</span>
+    </div>
+
+    <div class="video-container">
+      <!-- Слайд 1: Титульний -->
+      <div class="slide title-slide active" data-slide="1">
+        <h1 class="main-title">МЕДІА-ЗАПИТИ</h1>
+        <p class="subtitle">Адаптивна верстка для всіх пристроїв</p>
+        <div class="device-icons">
+          <div class="device-icon">💻</div>
+          <div class="device-icon">📱</div>
+          <div class="device-icon">📱</div>
+        </div>
+      </div>
+
+      <!-- Слайд 2: Пояснення -->
+      <div class="slide explanation-slide" data-slide="2">
+        <h2>Що таке медіа-запити?</h2>
+        <div class="explanation-content">
+          <div class="explanation-text">
+            <p>
+              Медіа-запити (Media Queries) - це <strong>CSS технологія</strong>,
+              яка дозволяє застосовувати стилі в залежності від характеристик
+              пристрою.
+            </p>
+            <br />
+            <p>
+              🎯 <strong>Основна мета:</strong> створити адаптивний дизайн, який
+              виглядає ідеально на будь-якому екрані!
+            </p>
+            <br />
+            <p>📱 Від смартфонів до 4K моніторів</p>
+          </div>
+          <div class="devices-demo">
+            <div class="device-frame desktop-frame">
+              <div class="device-screen">
+                <div class="content-block"></div>
+                <div class="content-block"></div>
+                <div class="content-block"></div>
+              </div>
+            </div>
+            <div class="device-frame tablet-frame">
+              <div class="device-screen">
+                <div class="content-block"></div>
+                <div class="content-block"></div>
+              </div>
+            </div>
+            <div class="device-frame mobile-frame">
+              <div class="device-screen">
+                <div class="content-block"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 3: Синтаксис -->
+      <div class="slide code-slide" data-slide="3">
+        <h2>Базовий синтаксис</h2>
+        <div class="code-examples">
+          <div class="code-block">
+            <div class="code-title">📱 Mobile First Approach</div>
+            <div class="code-content">
+              <span class="code-comment">/* Styles for Mobile devices */</span>
+              <br />
+              <span class="code-property">.container</span> {
+              <span class="code-property">min-width</span>:
+              <span class="code-value">320px</span>;
+              <span class="code-property">max-width</span>:
+              <span class="code-value">375px</span>;
+              <span class="code-property">margin</span>:
+              <span class="code-value">0 auto</span>;
+              <span class="code-property">padding</span>:
+              <span class="code-value">0 16px</span>; }
+              <br />
+              <span class="code-comment">/* Styles for Tablet devices */</span>
+              <br />
+              <span class="code-property">@media</span> only screen and (<span
+                class="code-property"
+                >min-width</span
+              >: <span class="code-value">768px</span>) {
+              <span class="code-property">.container</span> {
+              <span class="code-property">max-width</span>:
+              <span class="code-value">768px</span>; } }
+              <br />
+              <span class="code-comment">/* Styles for Desktop devices */</span>
+              <br />
+              <span class="code-property">@media</span> only screen and (<span
+                class="code-property"
+                >min-width</span
+              >: <span class="code-value">1200px</span>) {
+              <span class="code-property">.container</span> {
+              <span class="code-property">max-width</span>:
+              <span class="code-value">1200px</span>; } }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 4: Демо -->
+      <div class="slide demo-slide" data-slide="4">
+        <h2>Живий приклад</h2>
+        <div class="responsive-demo" id="responsiveDemo">
+          <div class="demo-header">Адаптивний дизайн в дії</div>
+          <div class="demo-content">
+            <div class="demo-card">
+              <h3>Картка 1</h3>
+              <p>Контент адаптується</p>
+            </div>
+            <div class="demo-card">
+              <h3>Картка 2</h3>
+              <p>До розміру екрану</p>
+            </div>
+            <div class="demo-card">
+              <h3>Картка 3</h3>
+              <p>Автоматично!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Слайд 5: Поради -->
+      <div class="slide final-slide" data-slide="5">
+        <h2 class="final-title">Корисні поради</h2>
+        <div class="tips-list">
+          <div class="tip-item">📱 Mobile-first підхід</div>
+          <div class="tip-item">🎯 Тестуйте на реальних пристроях</div>
+          <div class="tip-item">📏 Використовуйте відносні одиниці</div>
+          <div class="tip-item">⚡ Оптимізуйте зображення</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="navigation">
+      <button class="nav-btn" onclick="previousSlide()">◀</button>
+      <button class="nav-btn" onclick="toggleAutoplay()" id="playBtn">
+        ⏸️
+      </button>
+      <button class="nav-btn" onclick="nextSlide()">▶</button>
+    </div>
+
+    <script>
+      let currentSlide = 1;
+      const totalSlides = 5;
+      let autoplayInterval;
+      let isAutoplay = true;
+
+      function showSlide(slideNumber) {
+        // Приховуємо всі слайди
+        document.querySelectorAll('.slide').forEach((slide) => {
+          slide.classList.remove('active');
+        });
+
+        // Показуємо поточний слайд
+        const targetSlide = document.querySelector(
+          `[data-slide="${slideNumber}"]`
+        );
+        if (targetSlide) {
+          targetSlide.classList.add('active');
+        }
+
+        // Оновлюємо прогрес бар
+        const progress = (slideNumber / totalSlides) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+
+        currentSlide = slideNumber;
+      }
+
+      function nextSlide() {
+        if (currentSlide < totalSlides) {
+          showSlide(currentSlide + 1);
+        } else {
+          showSlide(1); // Повертаємося до початку
+        }
+      }
+
+      function previousSlide() {
+        if (currentSlide > 1) {
+          showSlide(currentSlide - 1);
+        } else {
+          showSlide(totalSlides); // Йдемо до останнього слайду
+        }
+      }
+
+      function startAutoplay() {
+        autoplayInterval = setInterval(() => {
+          nextSlide();
+        }, 4000); // Зміна слайду кожні 4 секунди
+      }
+
+      function stopAutoplay() {
+        if (autoplayInterval) {
+          clearInterval(autoplayInterval);
+        }
+      }
+
+      function toggleAutoplay() {
+        const playBtn = document.getElementById('playBtn');
+        const autoplayStatus = document.getElementById('autoplayStatus');
+
+        if (isAutoplay) {
+          stopAutoplay();
+          playBtn.textContent = '▶️';
+          autoplayStatus.textContent = '⏸️ Пауза';
+          isAutoplay = false;
+        } else {
+          startAutoplay();
+          playBtn.textContent = '⏸️';
+          autoplayStatus.textContent = '▶️ Автоплей';
+          isAutoplay = true;
+        }
+      }
+
+      // Керування клавішами
+      document.addEventListener('keydown', function (e) {
+        switch (e.key) {
+          case 'ArrowRight':
+          case ' ':
+            e.preventDefault();
+            nextSlide();
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            previousSlide();
+            break;
+          case 'Escape':
+            toggleAutoplay();
+            break;
+        }
+      });
+
+      // Пауза автоплею при наведенні миші
+      document.addEventListener('mouseenter', () => {
+        if (isAutoplay) {
+          stopAutoplay();
+        }
+      });
+
+      document.addEventListener('mouseleave', () => {
+        if (isAutoplay) {
+          startAutoplay();
+        }
+      });
+
+      // Анімація для демо блоку
+      function animateDemo() {
+        const demo = document.getElementById('responsiveDemo');
+        let width = 800;
+        let direction = -1;
+
+        setInterval(() => {
+          width += direction * 50;
+          if (width <= 300) {
+            direction = 1;
+          } else if (width >= 800) {
+            direction = -1;
+          }
+          demo.style.maxWidth = width + 'px';
+        }, 2000);
+      }
+
+      // Запуск автоплею при завантаженні
+      window.addEventListener('load', () => {
+        startAutoplay();
+        setTimeout(animateDemo, 1000);
+      });
+
+      // Ініціалізація
+      showSlide(1);
+    </script>
+  </body>
+</html>
